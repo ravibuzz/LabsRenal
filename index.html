@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale-1.0">
+    <title>Quiz Interativo de Nefrologia</title>
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carrega a fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define a fonte Inter como padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para o botão desabilitado */
+        .option-button:disabled {
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+        /* Classes de feedback */
+        .feedback-correct {
+            background-color: #f0fdf4; /* bg-green-50 */
+            color: #14532d; /* text-green-900 */
+            border-left-width: 4px;
+            border-color: #22c55e; /* border-green-500 */
+            padding: 1rem; /* p-4 */
+            margin-top: 0.5rem; /* mt-2 */
+            border-radius: 0 0.375rem 0.375rem 0; /* rounded-r-md */
+        }
+        .feedback-incorrect {
+            background-color: #fef2f2; /* bg-red-50 */
+            color: #7f1d1d; /* text-red-900 */
+            border-left-width: 4px;
+            border-color: #ef4444; /* border-red-500 */
+            padding: 1rem; /* p-4 */
+            margin-top: 0.5rem; /* mt-2 */
+            border-radius: 0 0.375rem 0.375rem 0; /* rounded-r-md */
+        }
+        .feedback-panel.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 p-4 md:p-8">
+
+    <header class="max-w-4xl mx-auto mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-slate-800 text-center">
+            Exercícios de Diagnóstico Laboratorial Renal
+        </h1>
+        <p class="text-center text-slate-600 mt-2">
+            Teste seus conhecimentos. Clique em uma alternativa para revelar todas as respostas e seus comentários.
+        </p>
+    </header>
+
+    <main id="quiz-container" class="max-w-4xl mx-auto space-y-8">
+        <!-- O conteúdo do quiz será gerado pelo JavaScript -->
+    </main>
+
+    <footer class="text-center mt-12 text-slate-500 text-sm">
+        <p>Site interativo gerado com base no conteúdo fornecido.</p>
+    </footer>
+
+    <script>
+        // --- BANCO DE DADOS DAS QUESTÕES ---
+        // Aqui estão todos os exercícios e os feedbacks para CADA alternativa.
+        const quizData = [
+            {
+                topic: "Tema 1: Abordagem Laboratorial da Infecção do Trato Urinário (ITU)",
+                questions: [
+                    {
+                        question: "1. Um paciente pediátrico, de 18 meses, não continente, apresenta febre sem foco aparente. A hipótese diagnóstica é de pielonefrite. Qual dos seguintes métodos de coleta de urina oferece o melhor equilíbrio entre sensibilidade diagnóstica e risco de contaminação, sendo frequentemente preterido em favor de métodos mais definitivos em casos de dúvida diagnóstica significativa?",
+                        options: [
+                            { text: "a) Jato médio de micção espontânea.", isCorrect: false, feedback: "Incorreto. Este método não é aplicável a um paciente de 18 meses que ainda não possui controle miccional (não continente)." },
+                            { text: "b) Aspiração suprapúbica.", isCorrect: false, feedback: "Incorreto. A aspiração suprapúbica é o padrão-ouro em termos de esterilidade (menor contaminação), mas é invasiva e não oferece o 'melhor equilíbrio', sendo reservada para casos de difícil diagnóstico." },
+                            { text: "c) Coletor adesivo (saco coletor).", isCorrect: true, feedback: "Correto. O saco coletor é o método mais utilizado inicialmente pelo seu 'melhor equilíbrio' (é menos invasivo que cateter ou punção). No entanto, ele é 'frequentemente preterido em favor de métodos mais definitivos' (como a cateterização) justamente pelo seu alto risco de contaminação, que é o cerne da questão." },
+                            { text: "d) Cateterização vesical.", isCorrect: false, feedback: "Incorreto. A cateterização é um dos 'métodos mais definitivos' e com menor risco de contaminação que o saco coletor. Ela é a opção *para a qual* o saco coletor é preterido, e não o método que é preterido." }
+                        ]
+                    },
+                    {
+                        question: "2. Uma mulher de 25 anos, saudável, apresenta disúria e polaciúria há 2 dias, sem febre. O exame de urina tipo I (EAS) com fita reagente revela: Esterase Leucocitária (+++) e Nitrito (negativo). Qual a interpretação mais acurada deste resultado?",
+                        options: [
+                            { text: "a) O resultado negativo do nitrito exclui o diagnóstico de ITU, devendo-se investigar vulvovaginites.", isCorrect: false, feedback: "Incorreto. O nitrito negativo não exclui ITU. A sensibilidade do teste de nitrito é baixa (60-80%) e pode ser falso-negativo por diversas razões." },
+                            { text: "b) A presença de esterase leucocitária positiva isolada confirma ITU, mas sugere um agente etiológico atípico, como *Staphylococcus saprophyticus* ou *Enterococcus*, que não reduzem nitrato.", isCorrect: false, feedback: "Incorreto. Embora esta seja uma possibilidade (infecção por germe não redutor de nitrato), a alternativa 'd' apresenta uma explicação clínica mais comum e provável para o cenário agudo." },
+                            { text: "c) O diagnóstico de ITU é improvável, pois a sensibilidade da esterase leucocitária é baixa, e o resultado pode ser um falso-positivo.", isCorrect: false, feedback: "Incorreto. A sensibilidade da esterase leucocitária é alta (75-96%). Um resultado (+++) é altamente sugestivo de piúria e não deve ser descartado como falso-positivo." },
+                            { text: "d) O resultado é inconclusivo; a esterase positiva indica piúria, mas o nitrito negativo sugere que a urina pode não ter permanecido tempo suficiente na bexiga para a conversão do nitrato.", isCorrect: true, feedback: "Correto. Esta é a interpretação mais acurada. A Esterase (+) indica piúria (inflamação). O Nitrito, para positivar, requer que a urina fique na bexiga por tempo suficiente (ex: >4h) para as bactérias converterem nitrato em nitrito. Pacientes com polaciúria (urinando a todo momento) podem ter um resultado falso-negativo." }
+                        ]
+                    },
+                    {
+                        question: "3. No contexto de uma ITU complicada (pielonefrite), a urocultura é mandatória. Um paciente idoso, com infecção crônica e em uso prévio de antibiótico, coleta urina por jato médio. Qual resultado de urocultura seria considerado clinicamente significativo para este paciente específico?",
+                        options: [
+                            { text: "a) > 100.000 ufc/mL de *E. coli*.", isCorrect: false, feedback: "Incorreto. Este é o ponto de corte clássico para ITU não complicada em mulheres. Em pacientes com fatores complicadores (idoso, uso de antibiótico), contagens menores já são valorizadas." },
+                            { text: "b) > 10.000 ufc/mL de *Klebsiella pneumoniae*.", isCorrect: true, feedback: "Correto. Conforme o material de referência, em pacientes idosos, com infecção crônica ou em uso prévio de antibiótico, contagens > 10.000 ufc/mL já são consideradas significativas para o diagnóstico." },
+                            { text: "c) > 1.000 ufc/mL de flora mista.", isCorrect: false, feedback: "Incorreto. A presença de 'flora mista' (múltiplos agentes) em baixa contagem é, na vasta maioria dos casos, indicativa de contaminação da amostra durante a coleta." },
+                            { text: "d) Qualquer crescimento em amostra de aspiração suprapúbica.", isCorrect: false, feedback: "Incorreto. Embora esta afirmação seja verdadeira (qualquer crescimento em punção suprapúbica é valorizado), a pergunta especifica que a coleta foi por 'jato médio'." }
+                        ]
+                    },
+                    {
+                        question: "4. Um paciente apresenta no EAS: Leucocitúria significativa (>20 leucócitos/campo) e Urina persistentemente estéril (urocultura negativa). O paciente nega sintomas de disúria, mas relata febre vespertina e sudorese noturna. Qual das seguintes condições é uma causa clássica de 'leucocitúria estéril' e deve ser ativamente investigada?",
+                        options: [
+                            { text: "a) Cistite hemorrágica por adenovírus.", isCorrect: false, feedback: "Incorreto. A cistite viral pode causar leucocitúria, mas geralmente cursa com hematúria macroscópica e não está associada aos sintomas sistêmicos clássicos (febre vespertina, sudorese) da tuberculose." },
+                            { text: "b) Nefrite tubulointersticial aguda por uso de AINEs.", isCorrect: false, feedback: "Incorreto. A nefrite intersticial pode causar leucocitúria estéril (frequentemente com eosinofilúria), mas está ligada ao uso de fármacos e geralmente não se apresenta com febre vespertina e sudorese noturna." },
+                            { text: "c) Tuberculose geniturinária.", isCorrect: true, feedback: "Correto. O material de referência cita a Tuberculose como causa de 'leucocitúria sem ITU'. A apresentação clássica da TB geniturinária é a piúria estéril (leucócitos presentes, cultura negativa para germes comuns) associada a sintomas constitucionais, como febre e sudorese noturna." },
+                            { text: "d) Glomerulonefrite pós-estreptocócica.", isCorrect: false, feedback: "Incorreto. A GNPE causa síndrome nefrítica, que pode ter leucócitos na urina, mas o achado predominante seria hematúria dismórfica e cilindros hemáticos, não leucocitúria isolada." }
+                        ]
+                    },
+                    {
+                        question: "5. A interpretação da Concentração Inibitória Mínima (MIC) no antibiograma é crucial para o tratamento de infecções graves. Um paciente com prostatite bacteriana aguda apresenta urocultura com *E. coli* mostrando os seguintes resultados:\n* Nitrofurantoína: MIC = 16 µg/mL (Sensível)\n* Ciprofloxacina: MIC = 0.5 µg/mL (Sensível)\nQual é a interpretação clínica correta para a escolha terapêutica?",
+                        options: [
+                            { text: "a) Ambos os antibióticos são igualmente eficazes, pois ambos são classificados como 'Sensível' (S).", isCorrect: false, feedback: "Incorreto. A classificação 'Sensível' do laboratório (in vitro) não garante eficácia clínica (in vivo). A escolha depende da farmacocinética do fármaco e do sítio da infecção." },
+                            { text: "b) A Nitrofurantoína é preferível, pois embora seu MIC seja maior, ela se concentra primariamente na bexiga.", isCorrect: false, feedback: "Incorreto. A Nitrofurantoína se concentra na bexiga, mas não atinge níveis terapêuticos no tecido prostático. Portanto, ela seria ineficaz para tratar uma prostatite, mesmo sendo 'sensível' no exame." },
+                            { text: "c) A Ciprofloxacina é a escolha indicada, pois, além de um MIC muito baixo, ela atinge concentrações terapêuticas adequadas no tecido prostático.", isCorrect: true, feedback: "Correto. O material de referência é claro: 'a escolha do antimicrobiano deve sempre integrar o valor do MIC... as características farmacocinéticas e o sítio da infecção'. A Ciprofloxacina tem excelente penetração no tecido prostático e um MIC baixo (alta potência), sendo a escolha ideal." },
+                            { text: "d) Nenhum dos dois deve ser usado; um MIC de 16 µg/mL para Nitrofurantoína é considerado alto, indicando resistência *in vivo* iminente.", isCorrect: false, feedback: "Incorreto. O valor do MIC deve ser interpretado em relação aos pontos de corte para aquele antibiótico específico, não em termos absolutos. O problema principal da Nitrofurantoína não é o MIC, mas a sua farmacocinética (não chega na próstata)." }
+                        ]
+                    },
+                    {
+                        question: "6. Em qual das seguintes situações clínicas o hemograma completo (CBC) e as hemoculturas são considerados exames *essenciais* e *mandatórios* na avaliação inicial?",
+                        options: [
+                            { text: "a) Mulher jovem com disúria, polaciúria e urgência miccional.", isCorrect: false, feedback: "Incorreto. Este é o quadro clássico de ITU não complicada (cistite). O diagnóstico é clínico e com EAS. Hemograma e hemoculturas não são necessários." },
+                            { text: "b) Paciente diabético com sintomas de ITU baixa, mas com glicemia controlada.", isCorrect: false, feedback: "Incorreto. Embora seja uma ITU com fator de risco (diabetes), se os sintomas são baixos (cistite) e o paciente está estável, não há indicação imediata de hemograma ou hemoculturas." },
+                            { text: "c) Paciente com dor lombar unilateral, febre de 39°C e calafrios.", isCorrect: true, feedback: "Correto. Este é o quadro clássico de Pielonefrite (ITU complicada). O material de referência afirma que o hemograma é 'Útil em pielonefrites' (para avaliar leucocitose/desvio) e a hemocultura é mandatória para avaliar 'risco de sepse'." },
+                            { text: "d) Mulher com ITU de repetição, atualmente assintomática, em consulta de acompanhamento.", isCorrect: false, feedback: "Incorreto. Em uma consulta de acompanhamento, com paciente assintomática, não há indicação de exames para infecção aguda como hemograma ou hemoculturas." }
+                        ]
+                    }
+                ]
+            },
+            {
+                topic: "Tema 2: Litíase Renal",
+                questions: [
+                    {
+                        question: "1. Um paciente realiza uma radiografia simples de abdome durante a investigação de dor lombar. O exame *não* evidencia imagens sugestivas de cálculos. No entanto, a ultrassonografia renal mostra um cálculo de 1,2 cm no grupo calicinal inferior. Qual é a composição mais provável deste cálculo?",
+                        options: [
+                            { text: "a) Oxalato de cálcio monohidratado.", isCorrect: false, feedback: "Incorreto. Cálculos de oxalato de cálcio são os mais comuns e são densos, sendo classicamente radiopacos (visíveis no RX)." },
+                            { text: "b) Fosfato amoníaco magnesiano (Estruvita).", isCorrect: false, feedback: "Incorreto. Cálculos de estruvita (infecciosos) são radiopacos, embora possam ser menos densos que os de cálcio." },
+                            { text: "c) Cistina.", isCorrect: false, feedback: "Incorreto. Cálculos de cistina são radiopacos (embora menos que os de cálcio), com uma aparência típica de 'vidro fosco'." },
+                            { text: "d) Ácido úrico.", isCorrect: true, feedback: "Correto. O fluxograma no material de referência classifica os cálculos em radiopacos e radiotransparentes. Os cálculos de ácido úrico são os cálculos mais comuns que são radiotransparentes, ou seja, invisíveis ao RX simples." }
+                        ]
+                    },
+                    {
+                        question: "2. A análise do pH urinário no EAS é uma ferramenta fundamental na suspeita de litíase. Um paciente apresenta um cálculo coraliforme e o EAS revela um pH urinário de 8,0 e presença de cristais de estruvita. Qual é a etiologia subjacente mais provável?",
+                        options: [
+                            { text: "a) Acidose tubular renal distal (Tipo 1).", isCorrect: false, feedback: "Incorreto. A ATR tipo 1 causa incapacidade de acidificar a urina, levando a um pH > 5,5, mas geralmente não atinge valores tão altos (8,0). Além disso, está associada a cálculos de fosfato de cálcio, não estruvita." },
+                            { text: "b) Gota e dieta rica em purinas.", isCorrect: false, feedback: "Incorreto. Esta etiologia está associada a cálculos de ácido úrico, que se formam em urina persistentemente ácida (pH < 5,5)." },
+                            { text: "c) Infecção crônica por bactérias formadoras de urease.", isCorrect: true, feedback: "Correto. O material de referência associa cálculos de Estruvita (fosfato amoníaco magnesiano) a 'Infecção (bactérias formadoras de urease)'. Bactérias como *Proteus* quebram a ureia em amônia, alcalinizando a urina (pH > 7,5) e levando à precipitação de estruvita, frequentemente em cálculos coraliformes." },
+                            { text: "d) Hiperparatireoidismo primário.", isCorrect: false, feedback: "Incorreto. O HPT causa hipercalcemia e hipercalciúria, levando a cálculos de oxalato ou fosfato de cálcio. Não está diretamente associado a pH 8,0 ou cálculos de estruvita." }
+                        ]
+                    },
+                    {
+                        question: "3. Um paciente com múltiplos episódios de litíase renal realiza uma investigação metabólica. Os exames de sangue revelam: Cálcio sérico = 11,2 mg/dL (VR: 8,6-10,3), PTH = 120 pg/mL (VR: 15-65). A urina de 24 horas mostra hipercalciúria. Qual é o diagnóstico mais provável?",
+                        options: [
+                            { text: "a) Hipercalciúria idiopática.", isCorrect: false, feedback: "Incorreto. A hipercalciúria idiopática é um diagnóstico de exclusão e, por definição, cursa com níveis de cálcio sérico normais." },
+                            { text: "b) Acidose tubular renal distal.", isCorrect: false, feedback: "Incorreto. A ATR pode causar hipercalciúria e cálculos, mas cursa com cálcio sérico normal ou baixo, além de acidose metabólica." },
+                            { text: "c) Hiperparatireoidismo primário.", isCorrect: true, feedback: "Correto. O fluxograma no material de referência guia para este diagnóstico. A presença de hipercalcemia (Cálcio sérico > 10,3) e PTH elevado (ou 'inapropriadamente normal') fecha o diagnóstico de Hiperparatireoidismo Primário (HPT)." },
+                            { text: "d) Hipervitaminose D.", isCorrect: false, feedback: "Incorreto. A intoxicação por vitamina D causaria hipercalcemia, mas o mecanismo suprimiria o PTH (PTH baixo), o que não é o caso aqui." }
+                        ]
+                    },
+                    {
+                        question: "4. Qual achado na análise de urina de 24 horas é considerado um *fator protetor* (inibidor) contra a formação de cálculos de cálcio?",
+                        options: [
+                            { text: "a) Hipocitratúria.", isCorrect: false, feedback: "Incorreto. A hipocitratúria (pouco citrato) é um fator de *risco* para cálculos, pois o citrato é um inibidor que se liga ao cálcio na urina, impedindo-o de se ligar ao oxalato." },
+                            { text: "b) Hiperoxalúria.", isCorrect: false, feedback: "Incorreto. A hiperoxalúria (muito oxalato) é um dos principais fatores de *risco* (promotor) para a formação de cálculos de oxalato de cálcio." },
+                            { text: "c) Volume urinário de 1.100 mL/24h.", isCorrect: false, feedback: "Incorreto. Um baixo volume urinário (< 2L/dia) é um fator de *risco*, pois aumenta a concentração de todos os solutos (cálcio, oxalato), facilitando a precipitação. 1100 mL é um volume baixo." },
+                            { text: "d) Níveis normais-altos de citrato urinário.", isCorrect: true, feedback: "Correto. O citrato é um inibidor chave da cristalização. Níveis adequados ou altos de citrato na urina de 24 horas são um fator protetor contra a formação de cálculos de cálcio." }
+                        ]
+                    },
+                    {
+                        question: "5. Um paciente é diagnosticado com cistinúria, uma doença metabólica hereditária. Além dos cálculos de cistina, quais outros aminoácidos são tipicamente perdidos em excesso na urina?",
+                        options: [
+                            { text: "a) Ornitina, Lisina e Arginina (COLA).", isCorrect: true, feedback: "Correto. A cistinúria é um defeito no transportador tubular renal que reabsorve os aminoácidos dibásicos: Cistina, Ornitina, Lisina e Arginina. O mnemônico clássico é 'COLA'." },
+                            { text: "b) Fenilalanina, Tirosina e Triptofano.", isCorrect: false, feedback: "Incorreto. Estes são aminoácidos aromáticos, relacionados a outras doenças metabólicas (como fenilcetonúria), mas não à cistinúria." },
+                            { text: "c) Glicina, Prolina e Hidroxiprolina.", isCorrect: false, feedback: "Incorreto. Estes são iminoácidos, cujo defeito de transporte está relacionado à Iminoglicinúria, não à cistinúria." },
+                            { text: "d) Valina, Leucina e Isoleucina.", isCorrect: false, feedback: "Incorreto. Estes são aminoácidos de cadeia ramificada, cujo defeito metabólico causa a Doença da Urina do Xarope de Bordo (Maple Syrup Urine Disease)." }
+                        ]
+                    }
+                ]
+            },
+            {
+                topic: "Tema 3: Avaliação da Função Renal (Creatinina, TFG, Fórmulas)",
+                questions: [
+                    {
+                        question: "1. Qual das seguintes substâncias é considerada o marcador 'padrão-ouro' exógeno para a medição da Taxa de Filtração Glomerular (TFG), por ser livremente filtrada e não ser reabsorvida nem secretada pelos túbulos renais?",
+                        options: [
+                            { text: "a) Cistatina C.", isCorrect: false, feedback: "Incorreto. A Cistatina C é um marcador *endógeno*, assim como a creatinina. Embora seja um bom marcador, não é o padrão-ouro exógeno." },
+                            { text: "b) Creatinina.", isCorrect: false, feedback: "Incorreto. A Creatinina é o marcador *endógeno* mais usado, mas não é o padrão-ouro, pois sofre *secreção* tubular." },
+                            { text: "c) Inulina.", isCorrect: true, feedback: "Correto. O material de referência afirma que a Inulina (um polímero da frutose, administrado exogenamente) é o 'Marcador que melhor atende os critérios' (filtrada, não reabsorvida, não secretada). Sua dificuldade operacional (infusão IV) limita seu uso clínico." },
+                            { text: "d) Ureia.", isCorrect: false, feedback: "Incorreto. A ureia é um marcador endógeno ruim da TFG, pois sofre intensa reabsorção tubular, que varia com o estado de hidratação e dieta." }
+                        ]
+                    },
+                    {
+                        question: "2. A creatinina sérica é o marcador endógeno mais utilizado para estimar a TFG. No entanto, ela possui limitações. Em estágios avançados de doença renal, a TFG medida pela depuração de creatinina tende a:",
+                        options: [
+                            { text: "a) Superestimar a TFG real, devido ao aumento da secreção tubular de creatinina.", isCorrect: true, feedback: "Correto. O material de referência cita esta limitação: 'Limitação: secreção tubular quando altas [] sanguíneas'. Quando a TFG cai, a creatinina sérica sobe. Em resposta, os túbulos secretam mais creatinina. Isso faz com que o *clearance* de creatinina seja maior que a TFG *real*, superestimando a função renal." },
+                            { text: "b) Subestimar a TFG real, devido à diminuição da produção hepática de creatinina.", isCorrect: false, feedback: "Incorreto. A depuração de creatinina superestima, e não subestima, a TFG. A baixa produção (ex: cirrose) pode levar a uma *creatinina sérica* baixa, mas isso não está relacionado ao processo de depuração em si." },
+                            { text: "c) Ser exatamente igual à TFG real, pois a creatinina não é reabsorvida.", isCorrect: false, feedback: "Incorreto. A creatinina não é reabsorvida, mas é *secretada* pelos túbulos, o que a diferencia da inulina e causa a superestimação." },
+                            { text: "d) Superestimar a TFG real, devido à reabsorção tubular aumentada de creatinina.", isCorrect: false, feedback: "Incorreto. A superestimação ocorre devido à *secreção* tubular aumentada, não à reabsorção. A creatinina praticamente não é reabsorvida." }
+                        ]
+                    },
+                    {
+                        question: "3. Um paciente com pneumonia grave está em uso de múltiplos medicamentos. Observa-se um aumento da creatinina sérica de 0,8 mg/dL para 1,4 mg/dL, sem alteração no débito urinário. Qual dos seguintes medicamentos é conhecido por interferir na *secreção* tubular de creatinina, causando um aumento sérico *sem* uma queda real da TFG (pseudo-IRA)?",
+                        options: [
+                            { text: "a) Cefalosporinas (em altas doses).", isCorrect: false, feedback: "Incorreto. As cefalosporinas são citadas no material como interferentes *analíticos* (no ensaio laboratorial), não por inibir a secreção tubular." },
+                            { text: "b) Salicilato.", isCorrect: false, feedback: "Incorreto. O salicilato é citado como interferente, mas o Trimetoprim é o exemplo clássico e mais potente de inibição da secreção tubular." },
+                            { text: "c) Trimetoprim.", isCorrect: true, feedback: "Correto. O material lista especificamente 'Trimetoprim' e 'Cimetidina' como fármacos que causam este efeito. Eles competem com a creatinina pelo transportador tubular (OCT2), inibindo sua secreção. Isso eleva a creatinina no sangue sem que a TFG tenha caído." },
+                            { text: "d) Glicose (em hiperglicemia extrema).", isCorrect: false, feedback: "Incorreto. A glicose é citada como um interferente *analítico* (no ensaio laboratorial, método de Jaffé), não por inibir a secreção tubular." }
+                        ]
+                    },
+                    {
+                        question: "4. (Questão Difícil) Um paciente com baixa estatura, caquexia e doença hepática avançada (cirrose) apresenta creatinina sérica de 0,5 mg/dL. Qual é a interpretação correta deste valor?",
+                        options: [
+                            { text: "a) O valor confirma uma função renal normal, pois está dentro da faixa de referência laboratorial.", isCorrect: false, feedback: "Incorreto. A creatinina sérica NUNCA deve ser interpretada isoladamente. Seu valor depende da massa muscular. Em um paciente caquético, 0,5 mg/dL pode representar uma função renal muito ruim." },
+                            { text: "b) O valor indica hiperfiltração glomerular, comum em pacientes cirróticos.", isCorrect: false, feedback: "Incorreto. Embora a hiperfiltração possa ocorrer em fases iniciais da cirrose, o valor baixo de creatinina neste contexto se deve primariamente à baixa produção, não à hiperfiltração." },
+                            { text: "c) O valor provavelmente mascara uma Doença Renal Crônica significativa, devido à drástica redução da massa muscular e da produção de creatinina.", isCorrect: true, feedback: "Correto. O material lista 'Redução da massa muscular', 'Desnutrição' e 'Doença hepática avançada' como limitações. Este paciente tem os três. A produção de creatinina (do músculo) e seu precursor (creatina, do fígado) está muito baixa. Um valor 'normal' de 0,5 mg/dL pode esconder uma TFG muito baixa (insuficiência renal grave)." },
+                            { text: "d) O valor é falsamente baixo devido à interferência da bilirrubina elevada no ensaio laboratorial.", isCorrect: false, feedback: "Incorreto. A bilirrubina elevada pode, em alguns métodos, causar interferência, mas a causa principal e clinicamente mais relevante para o valor baixo é a drástica redução na produção de creatinina." }
+                        ]
+                    },
+                    {
+                        question: "5. Ao comparar as fórmulas de estimativa da TFG, a equação de Cockcroft-Gault difere fundamentalmente da CKD-EPI porque a Cockcroft-Gault:",
+                        options: [
+                            { text: "a) Estima o *clearance* de creatinina (mL/min) e requer a variável 'peso' do paciente.", isCorrect: true, feedback: "Correto. O material mostra a fórmula de Cockcroft-Gault, que inclui '(140-idade) x peso(kg)'. Ela estima o *Clearance* de Creatinina (ClCr), não a TFG diretamente, e o resultado (mL/min) não é automaticamente corrigido pela superfície corporal." },
+                            { text: "b) Estima a TFG corrigida para a superfície corporal ($mL/min/1.73m^2$) e inclui a etnia.", isCorrect: false, feedback: "Incorreto. Esta é a descrição das fórmulas MDRD e CKD-EPI. Elas estimam a TFG corrigida ($mL/min/1.73m^2$) e não usam o peso." },
+                            { text: "c) É mais precisa em pacientes com TFG > 60 $mL/min/1.73m^2$.", isCorrect: false, feedback: "Incorreto. A CKD-EPI é considerada mais precisa que a MDRD, especialmente em TFG > 60. Cockcroft-Gault é uma fórmula mais antiga, usada hoje principalmente para ajuste de fármacos." },
+                            { text: "d) Não utiliza a variável 'idade' no seu cálculo.", isCorrect: false, feedback: "Incorreto. A fórmula de Cockcroft-Gault utiliza a idade: '(140 - idade) ...'." }
+                        ]
+                    },
+                    {
+                        question: "6. Um paciente de 82 anos, assintomático, realiza exames de rotina que mostram uma TFG estimada (eTFG) de 50 $mL/min/1.73m^2$ (Estágio G3a). Qual a conduta mais apropriada?",
+                        options: [
+                            { text: "a) Iniciar imediatamente o planejamento para terapia renal substitutiva, pois o paciente está em Estágio G3.", isCorrect: false, feedback: "Incorreto. A terapia renal substitutiva (diálise) é indicada no Estágio G5 (< 15 mL/min) ou em G4 com sintomas de uremia. Um Estágio G3a não é indicação." },
+                            { text: "b) Solicitar biópsia renal para diagnóstico da glomerulopatia subjacente.", isCorrect: false, feedback: "Incorreto. A biópsia renal é um procedimento invasivo e não está indicada neste cenário, onde a queda da TFG é muito provável devido ao envelhecimento fisiológico." },
+                            { text: "c) Considerar este achado como potencialmente normal para a idade, monitorando a progressão e outros marcadores de lesão renal (como albuminúria).", isCorrect: true, feedback: "Correto. O material de referência alerta: 'Importante: lembrar da diminuição fisiológica da TGF com a idade. Ex.: idoso de 80 anos pode se esperar eTFG de 45-50 mL/min x 1,73m2'. Portanto, 50 mL/min em um paciente de 82 anos, assintomático, deve ser interpretado com cautela, podendo ser apenas o envelhecimento." },
+                            { text: "d) Repetir a creatinina usando o método de depuração de inulina, pois a eTFG não é confiável em idosos.", isCorrect: false, feedback: "Incorreto. A depuração de inulina é um método de pesquisa, complexo e desnecessário neste contexto clínico. As fórmulas de eTFG são validadas para idosos (embora devam ser interpretadas com cautela)." }
+                        ]
+                    }
+                ]
+            },
+            {
+                topic: "Tema 4: Insuficiência Renal Aguda (IRA)",
+                questions: [
+                    {
+                        question: "1. Um paciente é admitido com sepse de foco abdominal, oligúria e creatinina de 4,5 mg/dL. O EAS é solicitado para diferenciar IRA pré-renal de Necrose Tubular Aguda (NTA). Qual achado no sedimento urinário é mais sugestivo de NTA?",
+                        options: [
+                            { text: "a) Cilindros hialinos.", isCorrect: false, feedback: "Incorreto. O material afirma que cilindros hialinos são sugestivos de IRA *pré-renal*, pois a perfusão baixa concentra a urina e as proteínas (como Tamm-Horsfall)." },
+                            { text: "b) Cilindros hemáticos.", isCorrect: false, feedback: "Incorreto. Cilindros hemáticos são o marco da Síndrome Nefrítica (glomerulonefrite), uma causa de IRA renal, mas não de NTA." },
+                            { text: "c) Cristais de oxalato de cálcio.", isCorrect: false, feedback: "Incorreto. Cristais podem estar presentes, mas não são o achado característico de NTA séptica. Grandes quantidades de cristais de oxalato podem sugerir intoxicação por etilenoglicol." },
+                            { text: "d) Cilindros granulosos pigmentados ('marrons').", isCorrect: true, feedback: "Correto. O material é explícito: 'cilindros granulosos (IRA renal -> provenientes da degradação de células necróticas e proteínas danificadas renais)'. A cor 'marrom' ou 'pigmentada' é clássica da NTA, representando restos celulares e mioglobina/hemoglobina." }
+                        ]
+                    },
+                    {
+                        question: "2. A IRA intrínseca (renal) cursa com diversas alterações eletrolíticas e metabólicas devido à falha na homeostase tubular. Qual é o perfil clássico esperado em um paciente com IRA renal estabelecida?",
+                        options: [
+                            { text: "a) Hipercalemia, Hipocalcemia, Acidose Metabólica.", isCorrect: true, feedback: "Correto. O material detalha esses achados: 'hipercalemia -> redução de excreção'; 'hipocalcemia -> absorção insuficiente (IRA renal... os rins têm função de ativar a vitamina D)'; e 'acidose metabólica com ânion GAP aumentado'." },
+                            { text: "b) Hipocalemia, Hipercalcemia, Alcalose Metabólica.", isCorrect: false, feedback: "Incorreto. Este perfil é o oposto do esperado. A IRA causa retenção de potássio (hipercalemia) e ácidos (acidose), e falha na ativação da Vitamina D (hipocalcemia)." },
+                            { text: "c) Hipercalemia, Hipercalcemia, Acidose Respiratória.", isCorrect: false, feedback: "Incorreto. A IRA causa HIPOcalcemia (falha na Vitamina D) e acidose METABÓLICA (retenção de ácidos), não respiratória." },
+                            { text: "d) Hipocalemia, Hipocalcemia, Alcalose Respiratória.", isCorrect: false, feedback: "Incorreto. A IRA causa HIPERcalemia (retenção de potássio) e acidose METABÓLICA, não alcalose." }
+                        ]
+                    },
+                    {
+                        question: "3. Um paciente com IRA grave (uremia) apresenta gasometria arterial com pH = 7,22; $pCO_2$ = 30 mmHg; $HCO_3$ = 12 mEq/L; Na+ = 138; Cl- = 100. Qual é o distúrbio ácido-básico primário e seu ânion gap (AG)?",
+                        options: [
+                            { text: "a) Acidose metabólica com ânion gap normal.", isCorrect: false, feedback: "Incorreto. O distúrbio é uma acidose metabólica, mas o ânion gap está aumentado. AG = 138 - (100 + 12) = 26. O normal é 8-12." },
+                            { text: "b) Acidose respiratória com ânion gap aumentado.", isCorrect: false, feedback: "Incorreto. O distúrbio primário não é respiratório. O pH baixo com $HCO_3$ baixo indica acidose metabólica. O $pCO_2$ está baixo (30) como *compensação* respiratória, não como causa." },
+                            { text: "c) Acidose metabólica com ânion gap aumentado (AG = 26).", isCorrect: true, feedback: "Correto. O pH < 7,35 e o $HCO_3$ < 22 definem acidose metabólica. O material afirma que a IRA/Uremia causa 'acidose metabólica com ânion GAP aumentado'. O cálculo confirma: AG = $Na^{+} - (Cl^{-} + HCO_{3}^{-})$ = $138 - (100 + 12)$ = $138 - 112$ = 26. (VR: 8-12)." },
+                            { text: "d) Alcalose metabólica com ânion gap normal.", isCorrect: false, feedback: "Incorreto. O pH 7,22 indica acidose (pH baixo), não alcalose (pH alto)." }
+                        ]
+                    },
+                    {
+                        question: "4. Um paciente internado por insuficiência cardíaca descompensada desenvolve oligúria e aumento da creatinina (IRA pré-renal). Qual padrão de índices urinários é esperado *antes* da administração de diuréticos?",
+                        options: [
+                            { text: "a) Sódio urinário (NaU) > 40 mEq/L; Fração de Excreção de Sódio (FENa) > 2%.", isCorrect: false, feedback: "Incorreto. Este é o perfil clássico de Necrose Tubular Aguda (NTA), onde o túbulo perde a capacidade de reabsorver sódio." },
+                            { text: "b) Sódio urinário (NaU) < 20 mEq/L; Fração de Excreção de Sódio (FENa) < 1%.", isCorrect: true, feedback: "Correto. Na IRA pré-renal (baixo fluxo para o rim), os túbulos estão intactos e respondem avidamente (via SRAA) para reter sódio e água. Isso resulta em uma urina com baixíssimo sódio (NaU < 20) e FENa < 1%." },
+                            { text: "c) Osmolalidade urinária < 350 mOsm/kg; Densidade urinária ~1.010.", isCorrect: false, feedback: "Incorreto. Este padrão (isostenúria) é de NTA, onde o rim perde a capacidade de concentrar a urina. Na pré-renal, a urina estaria muito *concentrada* (Densidade > 1.020, Osmolalidade > 500)." },
+                            { text: "d) Sódio urinário (NaU) > 40 mEq/L; Fração de Excreção de Sódio (FENa) < 1%.", isCorrect: false, feedback: "Incorreto. Este resultado é discordante. Um NaU > 40 (perdendo sódio) não é compatível com uma FENa < 1% (reabsorvendo sódio)." }
+                        ]
+                    },
+                    {
+                        question: "5. (Questão Difícil) Um paciente politraumatizado, que recebeu contraste iodado há 48 horas, evolui com IRA. O laboratório mostra: Osmolalidade urinária = 300 mOsm/kg; Densidade urinária = 1.010; Sódio urinário = 50 mEq/L; FENa = 2,5%. Este quadro é altamente sugestivo de:",
+                        options: [
+                            { text: "a) IRA pré-renal por hipovolemia.", isCorrect: false, feedback: "Incorreto. Na IRA pré-renal, o rim reabsorve sódio e concentra a urina. Os achados seriam opostos: FENa < 1% e Osmolalidade > 500." },
+                            { text: "b) IRA pós-renal por obstrução de coágulo.", isCorrect: false, feedback: "Incorreto. A IRA pós-renal (obstrutiva) pode ter índices variáveis, mas este perfil laboratorial é a assinatura da NTA." },
+                            { text: "c) Necrose Tubular Aguda (NTA).", isCorrect: true, feedback: "Correto. Este é o perfil laboratorial clássico da NTA (IRA renal). O rim perde a capacidade de concentrar a urina (Osm ~300, Densidade ~1.010 - isostenúria) e de reabsorver sódio (NaU > 40, FENa > 2%). O contexto (politrauma, contraste) são causas clássicas de NTA." },
+                            { text: "d) Síndrome hepatorrenal.", isCorrect: false, feedback: "Incorreto. A síndrome hepatorrenal é um tipo de IRA pré-renal (vasoconstrição renal), e apresentaria índices de pré-renal (FENa < 1%, urina concentrada)." }
+                        ]
+                    },
+                    {
+                        question: "6. A microalbuminúria (definida como excreção de albumina entre 30-300 mg/dia) é um marcador precoce de lesão renal, especialmente em qual população de pacientes?",
+                        options: [
+                            { text: "a) Pacientes com lúpus eritematoso sistêmico.", isCorrect: false, feedback: "Incorreto. Embora pacientes com lúpus possam ter proteinúria, a microalbuminúria não é o marcador *clássico* de rastreio precoce como é no diabetes." },
+                            { text: "b) Pacientes com diabetes mellitus.", isCorrect: true, feedback: "Correto. O material de referência cita especificamente: 'pode ocorrer em diabéticos (microalbuminúria entre 30 e 300 mg/dL -> perda precoce)'. É o marcador inicial clássico da nefropatia diabética." },
+                            { text: "c) Pacientes em uso de IECA.", isCorrect: false, feedback: "Incorreto. O IECA é um *tratamento* usado para *reduzir* a microalbuminúria, não uma causa ou população de risco para ela." },
+                            { text: "d) Pacientes com cálculos de estruvita.", isCorrect: false, feedback: "Incorreto. Cálculos de estruvita estão relacionados à infecção, não à microalbuminúria como marcador precoce." }
+                        ]
+                    }
+                ]
+            },
+            {
+                topic: "Tema 5: Síndrome Nefrítica vs. Nefrótica",
+                questions: [
+                    {
+                        question: "1. Qual conjunto de achados laboratoriais define a *Síndrome Nefrítica* clássica?",
+                        options: [
+                            { text: "a) Proteinúria > 3,5g/24h, hipoalbuminemia, edema, hiperlipidemia.", isCorrect: false, feedback: "Incorreto. Esta é a definição clássica da Síndrome *Nefrótica*, caracterizada pela perda maciça de proteína." },
+                            { text: "b) Hematúria dismórfica, cilindros hemáticos, hipertensão arterial, proteinúria subnefrótica.", isCorrect: true, feedback: "Correto. Esta é a definição da Síndrome *Nefrítica*. O material a define como um processo inflamatório glomerular que causa 'Hematúria dismórfica', 'Presença de cilindros hemáticos', 'Hipertensão arterial' e 'proteinúria < 3g/24 horas' (subnefrótica)." },
+                            { text: "c) Leucocitúria estéril, febre, rash cutâneo, eosinofilúria.", isCorrect: false, feedback: "Incorreto. Esta é a tríade clássica da Nefrite Intersticial Aguda (NIA), uma doença tubulointersticial, não glomerular." },
+                            { text: "d) Hipercalemia, acidose metabólica, cilindros granulosos, oligúria.", isCorrect: false, feedback: "Incorreto. Este é o perfil da Insuficiência Renal Aguda (IRA) intrínseca, especificamente NTA (cilindros granulosos). A síndrome nefrítica pode evoluir para IRA, mas esta não é sua definição primária." }
+                        ]
+                    },
+                    {
+                        question: "2. O achado de hemácias dismórficas (acantócitos) no sedimento urinário é crucial, pois indica que a origem da hematúria é:",
+                        options: [
+                            { text: "a) Glomerular.", isCorrect: true, feedback: "Correto. O material de referência destaca: 'importante saber se a hemácia é ... dismórfica (origem glomerular)'. O dismorfismo ocorre pela lesão mecânica sofrida pela hemácia ao atravessar a membrana basal glomerular inflamada." },
+                            { text: "b) Ureteral, por trauma de cálculo.", isCorrect: false, feedback: "Incorreto. O trauma por cálculo (litíase) causa sangramento *não-glomerular*, resultando em hemácias *isomórficas* (com formato normal)." },
+                            { text: "c) Prostática.", isCorrect: false, feedback: "Incorreto. Sangramentos prostáticos (ex: prostatite, HPB) são causas de hematúria *não-glomerular* (hemácias isomórficas)." },
+                            { text: "d) Vesical (bexiga).", isCorrect: false, feedback: "Incorreto. Sangramentos da bexiga (ex: cistite, tumor) são causas de hematúria *não-glomerular* (hemácias isomórficas)." }
+                        ]
+                    },
+                    {
+                        question: "3. (Questão Difícil) A dosagem do complemento sérico (C3 e C4) é vital na investigação da síndrome nefrítica. Um paciente apresenta C3 baixo e C4 normal. Qual das seguintes etiologias é mais compatível com este padrão de consumo da via *alternativa* do complemento?",
+                        options: [
+                            { text: "a) Nefropatia por IgA.", isCorrect: false, feedback: "Incorreto. A Nefropatia por IgA (Doença de Berger) é a causa mais comum de glomerulonefrite, e classicamente cursa com complemento sérico *normal*." },
+                            { text: "b) Nefrite Lúpica (Classe IV).", isCorrect: false, feedback: "Incorreto. A Nefrite Lúpica ativa a via *clássica* do complemento, resultando em consumo de *ambos* C3 e C4 (C3 baixo e C4 baixo)." },
+                            { text: "c) Glomerulonefrite Pós-Estreptocócica (GNPE).", isCorrect: true, feedback: "Correto. O material afirma: 'Consumo isolado de C3 (C3 baixo e C4 normal): ativação da via alternativa do complemento -> glomerulonefrite pós-estreptocócica (GNPE)'." },
+                            { text: "d) Vasculite associada ao ANCA.", isCorrect: false, feedback: "Incorreto. As vasculites ANCA-positivas (como Poliangiite Microscópica) são glomerulonefrites *pauci-imunes* e, por definição, cursam com complemento sérico *normal*." }
+                        ]
+                    },
+                    {
+                        question: "4. (Questão Difícil) Um paciente adulto jovem apresenta um quadro de síndrome nefrítica. A investigação laboratorial revela C3 e C4 normais. Qual é a glomerulopatia primária mais comum que se apresenta com este perfil de complemento?",
+                        options: [
+                            { text: "a) Nefropatia por IgA (Doença de Berger).", isCorrect: true, feedback: "Correto. Conforme o material, 'Níveis normais de C3 e C4: encontrados em... -> nefropatia por IgA'. Esta é a glomerulonefrite primária mais comum mundialmente e classicamente se apresenta com complemento normal." },
+                            { text: "b) Glomerulopatia Membranoproliferativa (GNMP) Tipo 2.", isCorrect: false, feedback: "Incorreto. A GNMP tipo 2 (Doença de Depósitos Densos), citada no material, está associada ao consumo isolado de C3 (via alternativa)." },
+                            { text: "c) Nefrite Lúpica.", isCorrect: false, feedback: "Incorreto. A Nefrite Lúpica é uma causa sistêmica (não primária) e consome complemento (C3 e C4 baixos)." },
+                            { text: "d) Crioglobulinemia.", isCorrect: false, feedback: "Incorreto. A Crioglobulinemia (frequentemente associada ao HCV) também ativa a via clássica e consome complemento (tipicamente C4 baixo)." }
+                        ]
+                    },
+                    {
+                        question: "5. Um paciente apresenta proteinúria de 8g/24h, albumina sérica de 2,1 g/dL, edema generalizado e hipercolesterolemia. O EAS mostra 4+ de proteína e presença de corpos graxos ovalados e cilindros graxos. Qual é o diagnóstico sindrômico?",
+                        options: [
+                            { text: "a) Síndrome Nefrítica Aguda.", isCorrect: false, feedback: "Incorreto. A síndrome nefrítica é um processo inflamatório com hematúria e proteinúria *subnefrótica* (< 3,5g/dia). Os valores apresentados são de proteinúria maciça." },
+                            { text: "b) Síndrome Nefrótica.", isCorrect: true, feedback: "Correto. O quadro preenche todos os critérios da Síndrome Nefrótica definidos no material: Proteinúria nefrótica (>3,5g/dia, no caso 8g), Hipoalbuminemia (<3g/dL, no caso 2,1), Edema e Hiperlipidemia (hipercolesterolemia). A lipidúria (corpos graxos) no EAS corrobora o diagnóstico." },
+                            { text: "c) Necrose Tubular Aguda.", isCorrect: false, feedback: "Incorreto. A NTA é uma causa de IRA e cursa com cilindros granulosos, não com proteinúria em faixa nefrótica ou lipidúria." },
+                            { text: "d) Insuficiência Renal Crônica Estágio G4.", isCorrect: false, feedback: "Incorreto. Este é um estadiamento da função renal, não um diagnóstico sindrômico. A síndrome nefrótica pode *levar* à DRC, mas os achados descrevem a síndrome em si." }
+                        ]
+                    },
+                    {
+                        question: "6. A hiperlipidemia observada na Síndrome Nefrótica é uma consequência direta da:",
+                        options: [
+                            { text: "a) Perda urinária de enzimas reguladoras do metabolismo lipídico.", isCorrect: false, feedback: "Incorreto. Embora haja perda de várias proteínas, a principal causa da hiperlipidemia é a síntese hepática aumentada, não a perda de enzimas reguladoras." },
+                            { text: "b) Aumento compensatório da síntese hepática de lipoproteínas devido à hipoalbuminemia.", isCorrect: true, feedback: "Correto. O material explica: 'Aumento da produção (compensatória) de lipoproteínas pelo fígado -> hiperlipidemia / lipidúria'. A baixa pressão oncótica (pela hipoalbuminemia) estimula o fígado a produzir mais proteínas, incluindo lipoproteínas." },
+                            { text: "c) Redução da filtração glomerular de lipídios.", isCorrect: false, feedback: "Incorreto. As lipoproteínas são grandes demais para serem filtradas normalmente. A hiperlipidemia é um problema metabólico/sistêmico, não de filtração." },
+                            { text: "d) Absorção intestinal aumentada de colesterol induzida pela proteinúria.", isCorrect: false, feedback: "Incorreto. O mecanismo primário não é intestinal, mas sim hepático, como resposta compensatória à perda de proteínas." }
+                        ]
+                    },
+                    {
+                        question: "7. Um paciente adulto, 55 anos, diabético de longa data, apresenta-se com Síndrome Nefrótica. Além da Glicemia de Jejum e Hemoglobina Glicada, qual exame é *mandatório* para excluir outras causas comuns ou sobrepostas de síndrome nefrótica nesta faixa etária?",
+                        options: [
+                            { text: "a) Dosagem de Complemento (C3/C4) e ASLO.", isCorrect: false, feedback: "Incorreto. Estes exames são a investigação primária para Síndrome *Nefrítica* (suspeita de GNPE ou Lúpus), não nefrótica." },
+                            { text: "b) Sorologias para Hepatite B, C e HIV, e Eletroforese de Proteínas.", isCorrect: true, feedback: "Correto. O material (resumo pág. 15) lista como mandatórios na S. Nefrótica de adultos: Glicemia/HbA1c (para diabetes), 'Sorologias (Hepatite B, Hepatite C e HIV)' (causas de glomerulopatias) e 'Eletroforese de Proteínas' (para descartar Mieloma Múltiplo)." },
+                            { text: "c) ANCA (c-ANCA e p-ANCA).", isCorrect: false, feedback: "Incorreto. Os exames ANCA são para investigar vasculites, que tipicamente causam Síndrome *Nefrítica* (glomerulonefrite rapidamente progressiva), não nefrótica." },
+                            { text: "d) Anticorpo Anti-PLA2R.", isCorrect: false, feedback: "Incorreto. Este é um exame muito específico para Glomerulopatia Membranosa primária. Embora útil, a triagem inicial para causas secundárias (infecções, mieloma) é mais ampla e mandatória, conforme o material." }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+
+        // --- LÓGICA DE RENDERIZAÇÃO E INTERATIVIDADE ---
+
+        const quizContainer = document.getElementById('quiz-container');
+
+        /**
+         * Renderiza todo o quiz na página.
+         */
+        function renderQuiz() {
+            quizData.forEach((topic, topicIndex) => {
+                // Cria a seção do Tópico
+                const topicSection = document.createElement('section');
+                topicSection.innerHTML = `<h2 class="text-2xl font-semibold text-sky-700 border-b-2 border-sky-200 pb-2 mb-6">${topic.topic}</h2>`;
+                
+                // Cria as perguntas para este tópico
+                topic.questions.forEach((question, questionIndex) => {
+                    const questionId = `q-${topicIndex}-${questionIndex}`;
+                    const questionCard = document.createElement('div');
+                    questionCard.className = 'bg-white p-6 rounded-lg shadow-md';
+                    questionCard.id = questionId;
+
+                    // Adiciona o texto da pergunta
+                    const questionText = document.createElement('p');
+                    questionText.className = 'text-lg text-slate-900 mb-5 font-medium leading-relaxed';
+                    // Substitui quebras de linha do texto original por <br>
+                    questionText.innerHTML = question.question.replace(/\n/g, '<br>');
+                    questionCard.appendChild(questionText);
+
+                    // Cria o container para as opções
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'space-y-3';
+
+                    // Adiciona cada opção
+                    question.options.forEach((option, optionIndex) => {
+                        const optionWrapper = document.createElement('div');
+                        optionWrapper.className = 'option-wrapper';
+
+                        // Botão da opção
+                        const optionButton = document.createElement('button');
+                        optionButton.className = 'option-button w-full text-left p-4 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-200 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-sky-500';
+                        optionButton.innerHTML = option.text.replace(/\n/g, '<br>');
+                        optionButton.dataset.questionId = questionId;
+                        optionButton.dataset.optionIndex = optionIndex;
+
+                        // Painel de feedback (inicialmente oculto)
+                        const feedbackPanel = document.createElement('div');
+                        feedbackPanel.className = 'feedback-panel hidden';
+                        feedbackPanel.innerHTML = `<p class="feedback-text text-sm">${option.feedback}</p>`;
+
+                        // Adiciona o botão e o feedback ao wrapper
+                        optionWrapper.appendChild(optionButton);
+                        optionWrapper.appendChild(feedbackPanel);
+                        optionsContainer.appendChild(optionWrapper);
+                    });
+
+                    questionCard.appendChild(optionsContainer);
+                    topicSection.appendChild(questionCard);
+                });
+
+                quizContainer.appendChild(topicSection);
+            });
+        }
+
+        /**
+         * Manipulador de clique para um botão de opção.
+         * Revela todos os feedbacks para a pergunta associada.
+         */
+        function handleOptionClick(event) {
+            const clickedButton = event.currentTarget;
+            const questionId = clickedButton.dataset.questionId;
+            const questionCard = document.getElementById(questionId);
+
+            if (!questionCard) return;
+
+            // Pega os índices para encontrar os dados no array quizData
+            const [topicIndex, questionIndex] = questionId.split('-').slice(1).map(Number);
+            
+            const optionsWrappers = questionCard.querySelectorAll('.option-wrapper');
+
+            optionsWrappers.forEach((wrapper, index) => {
+                const optionData = quizData[topicIndex].questions[questionIndex].options[index];
+                const feedbackPanel = wrapper.querySelector('.feedback-panel');
+                const button = wrapper.querySelector('.option-button');
+
+                // Desabilita o botão
+                button.disabled = true;
+
+                // Revela o painel de feedback
+                feedbackPanel.classList.remove('hidden');
+
+                // Aplica o estilo de correto ou incorreto
+                if (optionData.isCorrect) {
+                    feedbackPanel.classList.add('feedback-correct');
+                    // Adiciona um estilo sutil ao botão correto
+                    button.classList.add('bg-green-100', 'border-green-300', 'ring-2', 'ring-green-400');
+                    button.classList.remove('bg-slate-50', 'border-slate-300', 'hover:bg-slate-200');
+                } else {
+                    feedbackPanel.classList.add('feedback-incorrect');
+                    // Adiciona um estilo sutil ao botão incorreto
+                    button.classList.add('bg-red-100', 'border-red-300');
+                    button.classList.remove('bg-slate-50', 'border-slate-300', 'hover:bg-slate-200');
+                }
+            });
+            
+            // Destaca o botão que foi clicado (se estava incorreto)
+            if (!quizData[topicIndex].questions[questionIndex].options[clickedButton.dataset.optionIndex].isCorrect) {
+                 clickedButton.classList.add('ring-2', 'ring-red-600', 'ring-offset-1');
+            }
+        }
+
+        /**
+         * Inicializa o quiz: renderiza e adiciona os event listeners.
+         */
+        function initQuiz() {
+            renderQuiz();
+            
+            // Adiciona event listeners a todos os botões de opção
+            document.querySelectorAll('.option-button').forEach(button => {
+                button.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        // Inicia o quiz quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', initQuiz);
+
+    </script>
+</body>
+</html>
